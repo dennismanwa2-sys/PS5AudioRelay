@@ -126,10 +126,13 @@ final class RelayModel: ObservableObject {
             Task { @MainActor in self?.tick() }
         }
         for name in [AVAudioSession.routeChangeNotification, AVAudioSession.mediaServicesWereResetNotification] {
+            let reset = name == AVAudioSession.mediaServicesWereResetNotification
             notifications.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
                 Task { @MainActor in
-                    guard let self else { return }; self.updateOutput()
-                    if self.wanted { self.recover("Audio output changed") }
+                    guard let self else { return }
+                    let previous = self.output
+                    self.updateOutput()
+                    if self.wanted && (reset || self.output != previous) { self.recover("Audio output changed") }
                 }
             })
         }
@@ -210,9 +213,12 @@ final class RelayModel: ObservableObject {
         bufferedMS = s.bufferedMS; effectiveBufferMS = s.targetMS; underruns = s.underruns
         localLatencyMS = s.bufferedMS + 30 + AVAudioSession.sharedInstance().outputLatency * 1000
         driver.metrics()
+        if let error = s.error { recover(error); return }
         if s.staleSeconds < 2 && Date().timeIntervalSince(connectedAt) > 30 { attempt = 0 }
         if !needsLoginPIN && Date().timeIntervalSince(connectedAt) > 15 && s.staleSeconds > 5 {
             recover(s.error ?? "Audio stopped arriving")
+        } else if !needsLoginPIN && Date().timeIntervalSince(connectedAt) > 15 && s.outputStaleSeconds > 3 {
+            recover("Audio output stopped advancing")
         }
     }
     private func updateOutput() {

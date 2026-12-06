@@ -14,6 +14,7 @@ final class AudioPlayer: @unchecked Sendable {
     private var target: UInt32 = 80
     private var adaptive = true
     private var lastInput = Date.distantPast
+    private var lastOutput = Date.distantPast
     private var failure: String?
 
     func setBuffer(_ ms: UInt32, adaptive: Bool) {
@@ -45,7 +46,7 @@ final class AudioPlayer: @unchecked Sendable {
         guard status == noErr, let created else { fail("AudioQueue create", status); return }
         lock.lock()
         relay_pcm_init(&pcm, Int(channels), Int(sampleRate), target, adaptive)
-        queue = created; failure = nil; lastInput = Date()
+        queue = created; failure = nil; lastInput = Date(); lastOutput = Date()
         lock.unlock()
         for _ in 0..<3 {
             var buffer: AudioQueueBufferRef?
@@ -69,6 +70,7 @@ final class AudioPlayer: @unchecked Sendable {
     fileprivate func fill(_ callbackQueue: AudioQueueRef, _ buffer: AudioQueueBufferRef) {
         lock.lock(); defer { lock.unlock() }
         guard queue == callbackQueue else { return }
+        lastOutput = Date()
         let count = Int(buffer.pointee.mAudioDataBytesCapacity) / 2
         _ = relay_pcm_pull(&pcm, buffer.pointee.mAudioData.assumingMemoryBound(to: Int16.self), count)
         buffer.pointee.mAudioDataByteSize = UInt32(count * 2)
@@ -81,6 +83,7 @@ final class AudioPlayer: @unchecked Sendable {
         let targetMS: Double
         let underruns: UInt64
         let staleSeconds: Double
+        let outputStaleSeconds: Double
         let error: String?
     }
     func snapshot() -> Snapshot {
@@ -88,7 +91,8 @@ final class AudioPlayer: @unchecked Sendable {
         let divisor = Double(max(1, pcm.rate * pcm.channels))
         return Snapshot(bufferedMS: Double(pcm.count) * 1000 / divisor,
             targetMS: Double(pcm.target) * 1000 / divisor, underruns: pcm.underruns,
-            staleSeconds: Date().timeIntervalSince(lastInput), error: failure)
+            staleSeconds: Date().timeIntervalSince(lastInput),
+            outputStaleSeconds: Date().timeIntervalSince(lastOutput), error: failure)
     }
     private func fail(_ operation: String, _ code: OSStatus) {
         lock.lock(); failure = "\(operation): \(code)"; lock.unlock()
