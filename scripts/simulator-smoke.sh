@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(x["udid"] for group in d["devices"].values() for x in group if "iPad" in x["name"]))')
+xcrun simctl boot "$device" || true
+xcrun simctl bootstatus "$device" -b
+xcrun simctl install "$device" .build/simulator/Build/Products/Debug-iphonesimulator/PS5AudioRelay.app
+xcrun simctl launch "$device" org.ps5audiorelay.app
+sleep 4
+xcrun simctl spawn "$device" launchctl list | grep org.ps5audiorelay.app
+xcrun simctl io "$device" screenshot .build/relay-simulator.png

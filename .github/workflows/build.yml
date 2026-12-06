@@ -37,6 +37,13 @@ jobs:
         run: |
           RELAY_ARCH=$(uname -m) bash scripts/build-core.sh iphonesimulator
           xcodebuild -project PS5AudioRelay.xcodeproj -scheme PS5AudioRelay -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath .build/simulator CODE_SIGNING_ALLOWED=NO build
+      - name: Launch native app on an iPad simulator
+        run: bash scripts/simulator-smoke.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iPad-simulator-preview
+          path: .build/relay-simulator.png
+          retention-days: 14
       - uses: actions/cache/save@v4
         if: always()
         with:

@@ -53,7 +53,7 @@ void relay_discover_unicast(TPPlayDiscoveryCallback callback,void *context) {
   if(count<=0)continue;buf[count]=0;
   ChiakiDiscoveryHost source={0};
   if(chiaki_discovery_srch_response_parse(&source,(struct sockaddr *)&from,address,sizeof(address),buf,(size_t)count))continue;
-  if(!chiaki_discovery_host_is_ps5(&source))continue;
+  if(!source.system_version || !source.host_id || !chiaki_discovery_host_is_ps5(&source))continue;
   TPPlayHost host={0};host.state=(TPPlayHostState)source.state;host.address=address;
   host.name=source.host_name;host.identifier=source.host_id;host.is_ps5=true;
   host.target=(int)chiaki_discovery_host_system_version_target(&source);
