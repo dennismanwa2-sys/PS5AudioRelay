@@ -87,6 +87,7 @@ typedef void (*TPPlayDiscoveryCallback)(const TPPlayHost *hosts, size_t count, v
 
 void relay_session_metrics(TPPlaySession *session, uint64_t *frames, uint64_t *concealed);
 bool relay_core_abi_compatible(void);
+bool relay_core_self_test(void);
 const char *tp_play_core_version(void);
 void relay_discover_unicast(TPPlayDiscoveryCallback callback, void *context);
 TPPlayDiscovery *tp_play_discovery_create(TPPlayDiscoveryCallback callback, void *context, int *error_code);

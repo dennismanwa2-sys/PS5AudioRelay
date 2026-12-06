@@ -474,6 +474,11 @@ static TPPlaySession *tp_play_session_create_common(
 		if(error_code) *error_code = CHIAKI_ERR_INVALID_DATA;
 		return NULL;
 	}
+	pthread_once(&tp_play_core_once, tp_play_initialize_core);
+	if(tp_play_core_init_error != CHIAKI_ERR_SUCCESS) {
+		if(error_code) *error_code = tp_play_core_init_error;
+		return NULL;
+	}
 	if(!host || (!holepunch_session && (!registration_key || registration_key_size != CHIAKI_SESSION_AUTH_SIZE || !key || key_size != 0x10)) ||
 		(holepunch_session && (!psn_account_id || psn_account_id_size != CHIAKI_PSN_ACCOUNT_ID_SIZE)) ||
 		!event_callback || !video_callback || !audio_settings_callback || !audio_frame_callback)

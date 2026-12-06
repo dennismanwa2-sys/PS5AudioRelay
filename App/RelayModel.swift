@@ -112,6 +112,13 @@ final class RelayModel: ObservableObject {
             status = "Protocol binary mismatch. Rebuild the app."
             return
         }
+        if ProcessInfo.processInfo.arguments.contains("--core-self-test") {
+            let passed = relay_core_self_test()
+            UserDefaults.standard.set(passed, forKey: "coreSelfTestPassed")
+            UserDefaults.standard.set(store.storageError == nil, forKey: "keychainReadPassed")
+            UserDefaults.standard.synchronize()
+            guard passed else { status = "Offline protocol lifecycle test failed"; return }
+        }
         bufferMS = UserDefaults.standard.object(forKey: "bufferMS") as? Double ?? 80
         adaptive = UserDefaults.standard.object(forKey: "adaptive") as? Bool ?? true
         updateOutput()
