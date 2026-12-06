@@ -87,6 +87,7 @@ typedef void (*TPPlayDiscoveryCallback)(const TPPlayHost *hosts, size_t count, v
 
 void relay_session_metrics(TPPlaySession *session, uint64_t *frames, uint64_t *concealed);
 const char *tp_play_core_version(void);
+void relay_discover_unicast(TPPlayDiscoveryCallback callback, void *context);
 TPPlayDiscovery *tp_play_discovery_create(TPPlayDiscoveryCallback callback, void *context, int *error_code);
 void tp_play_discovery_destroy(TPPlayDiscovery *discovery);
 TPPlayHostState tp_play_console_probe_state(const char *host, bool ps5, uint32_t timeout_ms);

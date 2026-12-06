@@ -97,5 +97,5 @@ final class AudioPlayer: @unchecked Sendable {
         lock.lock(); let old = queue; queue = nil; lock.unlock()
         if let old { AudioQueueStop(old, true); AudioQueueDispose(old, true) }
     }
-    deinit { stop() }
+    deinit { stop(); relay_pcm_fini(&pcm) }
 }

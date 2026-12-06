@@ -20,5 +20,5 @@ int main(void){
  for(int i=0;i<4;i++)assert(relay_pcm_pull(p,out,960));
  assert(!relay_pcm_pull(p,out,960));assert(p->target==3840);
  for(int i=0;i<960;i++)assert(out[i]==0);
- free(p);puts("PCM tests passed: prefill, recovery, bounds, wraparound, overflow, stereo alignment, adaptive cap, silence");return 0;
+ relay_pcm_fini(p);free(p);puts("PCM tests passed: prefill, recovery, bounds, wraparound, overflow, stereo alignment, adaptive cap, silence");return 0;
 }

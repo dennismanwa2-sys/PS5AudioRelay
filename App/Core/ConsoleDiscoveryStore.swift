@@ -22,102 +22,45 @@ struct DiscoveredConsole: Identifiable, Equatable, Sendable {
 final class ConsoleDiscoveryStore: ObservableObject {
     @Published private(set) var consoles: [DiscoveredConsole] = []
     @Published private(set) var errorMessage: String?
-
-    nonisolated(unsafe) private var discovery: OpaquePointer?
-    private var registeredConsoles: [RegisteredConsole] = []
-
-    var coreVersion: String {
-        String(cString: tp_play_core_version())
-    }
-
-    init() {
-    }
-
-    private func restart() {
-        tp_play_discovery_destroy(discovery)
-        discovery = nil
-        errorMessage = nil
-        consoles = []
-        if !registeredConsoles.isEmpty { start() }
-    }
-
-    func updateRegisteredConsoles(_ registeredConsoles: [RegisteredConsole]) {
-        self.registeredConsoles = registeredConsoles
-        if registeredConsoles.isEmpty {
-            tp_play_discovery_destroy(discovery)
-            discovery = nil
-            consoles = []
-            errorMessage = nil
-        } else {
-            consoles = consoles.filter(matchesRegisteredConsole)
+    private var scanning = false
+    private let worker = DispatchQueue(label: "relay.unicast.discovery", qos: .utility)
+    var coreVersion: String { String(cString: tp_play_core_version()) }
+    func updateRegisteredConsoles(_ consoles: [RegisteredConsole]) {}
+    func start() {
+        guard !scanning else { return }
+        scanning = true; consoles = []; errorMessage = nil
+        worker.async { [self] in
+            relay_discover_unicast(tpPlayDiscoveryCallback, Unmanaged.passUnretained(self).toOpaque())
+            Task { @MainActor in self.scanning = false }
         }
     }
-
-    /// Runs a bounded, on-demand LAN discovery pass. The discovery service is
-    /// stopped before this method returns so opening the Play page does not keep
-    /// a background broadcast scan alive.
-    func discoverConsole(matching registered: RegisteredConsole, timeoutMilliseconds: UInt64 = 3_000) async -> DiscoveredConsole? {
-        restart()
-        defer { stopDiscovery() }
-
-        let interval: UInt64 = 100
-        let attempts = max(1, Int(timeoutMilliseconds / interval))
-        for _ in 0..<attempts {
+    func stopDiscovery() { scanning = false }
+    func console(matching registered: RegisteredConsole) -> DiscoveredConsole? {
+        consoles.first { console in
+            let mac = console.id.lowercased().filter { $0.isHexDigit }
+            return mac == registered.id.lowercased() || console.address == registered.address
+        }
+    }
+    func discoverConsole(matching registered: RegisteredConsole, timeoutMilliseconds: UInt64 = 4_000) async -> DiscoveredConsole? {
+        start()
+        for _ in 0..<max(1, Int(timeoutMilliseconds / 100)) {
             if let console = console(matching: registered) { return console }
             guard !Task.isCancelled else { return nil }
-            try? await Task.sleep(for: .milliseconds(interval))
+            try? await Task.sleep(for: .milliseconds(100))
         }
         return console(matching: registered)
     }
-
-    func console(matching registered: RegisteredConsole) -> DiscoveredConsole? {
-        consoles.first { console in
-            console.name == registered.nickname || console.address == registered.address
-        }
-    }
-
     func wake(_ console: RegisteredConsole) -> String? {
         let bytes = console.registrationKey.prefix { $0 != 0 }
-        guard let text = String(data: Data(bytes), encoding: .utf8),
-              let credential = UInt64(text, radix: 16) else {
-            return "The saved wake credential is invalid. Link this console again."
+        guard let text = String(data: Data(bytes), encoding: .utf8), let credential = UInt64(text, radix: 16) else {
+            return "Saved wake credential is invalid. Link the console again."
         }
-        let result = console.address.withCString {
-            tp_play_console_wake($0, credential, console.target >= 1_000_000)
-        }
+        let result = console.address.withCString { tp_play_console_wake($0, credential, true) }
         return result == 0 ? nil : "Wake request failed (core error \(result))."
     }
-
-    func start() {
-        guard discovery == nil else { return }
-        var errorCode: Int32 = 0
-        discovery = tp_play_discovery_create(
-            tpPlayDiscoveryCallback,
-            Unmanaged.passUnretained(self).toOpaque(),
-            &errorCode
-        )
-        if discovery == nil {
-            errorMessage = "Discovery could not start (core error \(errorCode))."
-        }
-    }
-
-    func stopDiscovery() {
-        tp_play_discovery_destroy(discovery)
-        discovery = nil
-    }
-
-    deinit {
-        tp_play_discovery_destroy(discovery)
-    }
-
-    fileprivate func receive(_ consoles: [DiscoveredConsole]) {
-        self.consoles = consoles.filter { $0.isPS5 }
-        errorMessage = nil
-    }
-
-    private func matchesRegisteredConsole(_ discovered: DiscoveredConsole) -> Bool {
-        registeredConsoles.contains { registered in
-            registered.nickname == discovered.name || registered.address == discovered.address
+    fileprivate func receive(_ discovered: [DiscoveredConsole]) {
+        for console in discovered where console.isPS5 {
+            consoles.removeAll { $0.id == console.id }; consoles.append(console)
         }
     }
 }

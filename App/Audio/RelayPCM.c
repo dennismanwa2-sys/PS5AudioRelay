@@ -1,5 +1,6 @@
 #include "RelayPCM.h"
 #include <string.h>
+#include <stdlib.h>
 #define CAP (48000 * 2)
 void relay_pcm_target(RelayPCM *p, unsigned ms, bool adaptive) {
  if(ms < 40) ms=40;
@@ -8,12 +9,15 @@ void relay_pcm_target(RelayPCM *p, unsigned ms, bool adaptive) {
  p->adaptive=adaptive;
 }
 void relay_pcm_init(RelayPCM *p, size_t channels, size_t rate, unsigned ms, bool adaptive) {
+ free(p->samples);
  memset(p,0,sizeof(*p));
+ p->samples=calloc(CAP,sizeof(int16_t));
  p->channels=channels; p->rate=rate; p->buffering=true;
  relay_pcm_target(p,ms,adaptive);
 }
+void relay_pcm_fini(RelayPCM *p){free(p->samples);p->samples=NULL;p->count=0;}
 void relay_pcm_push(RelayPCM *p, const int16_t *s, size_t n) {
- if(!p->channels || !s) return;
+ if(!p->channels || !p->samples || !s) return;
  n-=n%p->channels; p->received+=n;
  /* Limit stale sound to target + 60ms, preserving complete stereo frames. */
  size_t limit=p->target+p->rate*p->channels*60/1000;
