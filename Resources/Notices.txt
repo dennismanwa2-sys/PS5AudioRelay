@@ -1,0 +1,14 @@
+PS5 Audio Relay 0.1.0
+Derived from TP Play (mB14ck22), chiaki-ng, and Chiaki.
+TP Play baseline: 482611539977496cad047560c9bc1ebc5809a566
+chiaki-ng inspected: 43728af2e639fecb8a7af1cd68c29820a40de973
+Licensed under GNU AGPL v3; retain upstream OpenSSL additional permission.
+See bundled COPYING and vendor/tp-play/LICENSES for full terms and notices.
+Source: https://github.com/dennismanwa2-sys/PS5AudioRelay
+Dependencies: Opus (BSD), Mbed TLS (Apache-2.0), curl (curl license),
+json-c (MIT), libevent (BSD), miniupnpc (BSD), nanopb (zlib),
+Jerasure and gf-complete (BSD). Their source notices are retained in dependency sources.
+PlayStation is a Sony trademark. This app is independent and not endorsed by Sony.
+Changes: audio-only native iPad frontend, bounded adaptive PCM buffer, audio
+loss counters, conservative video negotiation with pre-decode discard,
+private protocol logging, personal-signing IPA build workflow.

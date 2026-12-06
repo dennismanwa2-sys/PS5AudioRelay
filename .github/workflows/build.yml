@@ -1,0 +1,42 @@
+name: Build native iPadOS IPA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ipad:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install free build tools
+        run: brew install cmake ninja protobuf xcodegen
+      - name: Compile tests, protocol core, and iPad app
+        run: bash scripts/build-ipa.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PS5AudioRelay-unsigned
+          path: |
+            dist/PS5AudioRelay-unsigned.ipa
+            dist/SHA256SUMS.txt
+          retention-days: 14
+      - name: Compile simulator app
+        run: |
+          RELAY_ARCH=$(uname -m) bash scripts/build-core.sh iphonesimulator
+          xcodebuild -project PS5AudioRelay.xcodeproj -scheme PS5AudioRelay -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath .build/simulator CODE_SIGNING_ALLOWED=NO build
+  protocol-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build protobuf-compiler python3-protobuf libopus-dev libssl-dev libjson-c-dev libminiupnpc-dev libevent-dev
+      - run: python3 scripts/fetch-dependencies.py
+      - name: Build and test inherited protocol implementation
+        run: |
+          cmake -S vendor/tp-play -B .build/host -G Ninja -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCHIAKI_ENABLE_GUI=OFF -DCHIAKI_ENABLE_CLI=OFF -DCHIAKI_ENABLE_TESTS=ON -DCHIAKI_ENABLE_SETSU=OFF -DCHIAKI_ENABLE_STEAMDECK_NATIVE=OFF -DCHIAKI_ENABLE_STEAM_SHORTCUT=OFF -DCHIAKI_ENABLE_FFMPEG_DECODER=OFF -DCHIAKI_ENABLE_PI_DECODER=OFF -DCHIAKI_ENABLE_SPEEX=OFF -DCHIAKI_USE_SYSTEM_CURL=OFF
+          cmake --build .build/host -j 4
+          ctest --test-dir .build/host --output-on-failure
+          cc -std=c11 -Wall -Wextra -Werror -IApp/Audio App/Audio/RelayPCM.c tests/pcm_test.c -o .build/pcm-test
+          .build/pcm-test

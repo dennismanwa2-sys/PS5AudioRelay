@@ -1,0 +1,13 @@
+.build/
+dist/
+*.xcodeproj/
+.DS_Store
+vendor/tp-play/third-party/nanopb/
+vendor/tp-play/third-party/curl/
+vendor/tp-play/third-party/jerasure/
+vendor/tp-play/third-party/gf-complete/
+vendor/tp-play/test/munit/
+*.mobileprovision
+*.p12
+*.p8
+*.xcuserstate
