@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 python3 scripts/fetch-dependencies.py
+swift scripts/make-icon.swift
 cc -std=c11 -Wall -Wextra -Werror -IApp/Audio App/Audio/RelayPCM.c tests/pcm_test.c -o /tmp/relay-pcm-test
 /tmp/relay-pcm-test
 bash scripts/build-core.sh iphoneos
