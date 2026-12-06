@@ -11,6 +11,17 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            .build
+            vendor/tp-play/third-party/nanopb
+            vendor/tp-play/third-party/curl
+            vendor/tp-play/third-party/jerasure
+            vendor/tp-play/third-party/gf-complete
+            vendor/tp-play/test/munit
+          key: native-${{ runner.os }}-${{ runner.arch }}-v1-${{ github.sha }}
+          restore-keys: native-${{ runner.os }}-${{ runner.arch }}-v1-
       - name: Install free build tools
         run: brew install cmake ninja protobuf xcodegen
       - name: Compile tests, protocol core, and iPad app
@@ -26,6 +37,17 @@ jobs:
         run: |
           RELAY_ARCH=$(uname -m) bash scripts/build-core.sh iphonesimulator
           xcodebuild -project PS5AudioRelay.xcodeproj -scheme PS5AudioRelay -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath .build/simulator CODE_SIGNING_ALLOWED=NO build
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: |
+            .build
+            vendor/tp-play/third-party/nanopb
+            vendor/tp-play/third-party/curl
+            vendor/tp-play/third-party/jerasure
+            vendor/tp-play/third-party/gf-complete
+            vendor/tp-play/test/munit
+          key: native-${{ runner.os }}-${{ runner.arch }}-v1-${{ github.sha }}
   protocol-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 20

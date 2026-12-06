@@ -3,6 +3,7 @@
 #ifndef CHIAKI_DISCOVERY_H
 #define CHIAKI_DISCOVERY_H
 
+
 #include "common.h"
 #include "thread.h"
 #include "stoppipe.h"

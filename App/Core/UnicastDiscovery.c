@@ -11,6 +11,11 @@
 #include <string.h>
 #include <time.h>
 
+/* This exported upstream parser is implemented in discovery.c but omitted from
+ * discovery.h in the pinned baseline. Keep its declaration at this adapter. */
+extern ChiakiErrorCode chiaki_discovery_srch_response_parse(ChiakiDiscoveryHost *,
+ struct sockaddr *, char *, size_t, char *, size_t);
+
 void relay_discover_unicast(TPPlayDiscoveryCallback callback,void *context) {
  struct ifaddrs *interfaces=NULL;
  if(getifaddrs(&interfaces))return;
