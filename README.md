@@ -105,6 +105,9 @@ recovery after long network outages require physical testing.
 
 The workflow builds the device app and unsigned IPA, compiles the simulator app,
 runs the upstream protocol unit suite on Linux, and runs the PCM stress tests.
+It also launches the native app on an iPad simulator, checks the bridge/library
+crypto ABI, creates and destroys an offline session, and verifies Keychain read
+access using Xcode-managed simulator signing. The device IPA stays unsigned.
 `tests/pcm_test.c` also builds on Windows with a standard C compiler:
 
 ```

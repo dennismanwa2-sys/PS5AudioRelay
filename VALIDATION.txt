@@ -9,8 +9,21 @@ PASS — Real Chiaki audio receiver compiled and exercised on Windows:
        and 16-bit sequence wrap. Test links real receiver/thread/audio/stats
        sources; only error-message text is stubbed in this isolated local test.
 
-PENDING — GitHub Actions full protocol suite, iPad device compilation,
-          simulator compilation, and unsigned IPA packaging.
+PASS — GitHub Actions full inherited protocol suite and targeted receiver test.
+       CTest: 2/2 suites passed; separate PCM stress executable also passed.
+PASS — Native ARM64 iPadOS device build and unsigned IPA packaging.
+PASS — Native iPad simulator compilation and actual application launch.
+PASS — Runtime bridge/library crypto ABI compatibility check.
+PASS — Actual native bridge session initialization and destruction offline,
+       with dummy material and no console or PSN connection.
+PASS — Keychain read access under Xcode-managed simulator signing.
+PASS — IPA ZIP integrity, SHA-256, ARM64 architecture, iPad-only target,
+       iPadOS 17 minimum, background audio metadata and bundled licenses.
+
+Verified code revision: 3f5dc60 (later documentation-only changes use [skip ci]).
+Passing build and tests:
+https://github.com/dennismanwa2-sys/PS5AudioRelay/actions/runs/47701674032
+
 NOT TESTED — Personal signing and installation on a physical iPad.
 NOT TESTED — PS5 discovery/registration/streaming against a physical console.
 NOT TESTED — Speakers, Bluetooth soundbar, background/lock-screen playback,
