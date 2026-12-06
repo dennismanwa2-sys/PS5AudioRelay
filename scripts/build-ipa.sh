@@ -6,6 +6,7 @@ swift scripts/make-icon.swift
 cc -std=c11 -Wall -Wextra -Werror -IApp/Audio App/Audio/RelayPCM.c tests/pcm_test.c -o /tmp/relay-pcm-test
 /tmp/relay-pcm-test
 bash scripts/build-core.sh iphoneos
+python3 scripts/prepare-notices.py
 xcodegen generate
 xcodebuild -project PS5AudioRelay.xcodeproj -scheme PS5AudioRelay -configuration Release \
   -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath .build/xcode \

@@ -17,6 +17,8 @@ targets:
       - Resources/Assets.xcassets
       - path: Resources/Notices.txt
         buildPhase: resources
+      - path: Resources/ThirdPartyNotices.txt
+        buildPhase: resources
       - path: COPYING
         buildPhase: resources
     settings:

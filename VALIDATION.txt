@@ -1,0 +1,20 @@
+PS5 Audio Relay validation
+Date: 2026-12-06
+
+PASS — Native PCM buffer compiled on Windows using isolated Zig C compiler.
+PASS — Prefill, underrun recovery, adaptive cap, bounded backlog, overflow,
+       stereo alignment, wraparound, and silence during rebuffering.
+PASS — Real Chiaki audio receiver compiled and exercised on Windows:
+       reordering, duplicate suppression, bounded loss lookahead, concealment,
+       and 16-bit sequence wrap. Test links real receiver/thread/audio/stats
+       sources; only error-message text is stubbed in this isolated local test.
+
+PENDING — GitHub Actions full protocol suite, iPad device compilation,
+          simulator compilation, and unsigned IPA packaging.
+NOT TESTED — Personal signing and installation on a physical iPad.
+NOT TESTED — PS5 discovery/registration/streaming against a physical console.
+NOT TESTED — Speakers, Bluetooth soundbar, background/lock-screen playback,
+             network handoff, long outages, battery/CPU/RAM/network usage.
+
+An unsigned IPA requires personal signing before installation. No claim of
+smooth, low-latency physical playback can be made from software tests alone.

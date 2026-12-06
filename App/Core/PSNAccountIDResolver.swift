@@ -2,6 +2,7 @@ import Foundation
 import Combine
 @MainActor
 final class PSNAccountIDResolver: ObservableObject {
+    private let session = URLSession(configuration: .ephemeral)
     @Published private(set) var isLoading = false
     @Published private(set) var errorMessage: String?
 
@@ -53,7 +54,7 @@ final class PSNAccountIDResolver: ObservableObject {
             ]
             tokenRequest.httpBody = body.percentEncodedQuery?.data(using: .utf8)
 
-            let (tokenData, tokenResponse) = try await URLSession.shared.data(for: tokenRequest)
+            let (tokenData, tokenResponse) = try await session.data(for: tokenRequest)
             try Self.requireSuccess(tokenResponse)
             let tokenObject = try JSONSerialization.jsonObject(with: tokenData) as? [String: Any]
             guard let token = tokenObject?["access_token"] as? String, !token.isEmpty else {
@@ -66,7 +67,7 @@ final class PSNAccountIDResolver: ObservableObject {
             }
             var accountRequest = URLRequest(url: accountURL)
             accountRequest.setValue(Self.authorizationHeader, forHTTPHeaderField: "Authorization")
-            let (accountData, accountResponse) = try await URLSession.shared.data(for: accountRequest)
+            let (accountData, accountResponse) = try await session.data(for: accountRequest)
             try Self.requireSuccess(accountResponse)
             let accountObject = try JSONSerialization.jsonObject(with: accountData) as? [String: Any]
             let userIDText = accountObject?["user_id"] as? String ?? (accountObject?["user_id"] as? NSNumber)?.stringValue

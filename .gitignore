@@ -11,3 +11,6 @@ vendor/tp-play/test/munit/
 *.p12
 *.p8
 *.xcuserstate
+__pycache__/
+Resources/Assets.xcassets/AppIcon.appiconset/Icon.png
+Resources/ThirdPartyNotices.txt
