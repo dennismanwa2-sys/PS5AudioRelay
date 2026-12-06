@@ -231,7 +231,10 @@ static void chiaki_audio_receiver_frame(ChiakiAudioReceiver *audio_receiver, Chi
 					}
 					else
 					{
-						can_conceal_loss = true;
+						/* Wait for the same bounded lookahead even when only one
+						 * newer packet has arrived. Concealing here discards a
+						 * delayed/redundant frame before it can be recovered. */
+						can_conceal_loss = false;
 					}
 				}
 				if(can_conceal_loss)

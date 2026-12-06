@@ -26,6 +26,10 @@ add_test(NAME unit COMMAND chiaki-unit)
 
 target_link_libraries(chiaki-unit chiaki-lib munit)
 
+add_executable(relay-audio-test "${CMAKE_CURRENT_SOURCE_DIR}/../../../tests/audio_receiver_test.c")
+target_link_libraries(relay-audio-test chiaki-lib)
+add_test(NAME relay-audio-recovery COMMAND relay-audio-test)
+
 if(CHIAKI_ENABLE_FFMPEG_DECODER)
 	target_link_libraries(chiaki-unit FFMPEG::avcodec FFMPEG::avutil)
 endif()
