@@ -1,5 +1,9 @@
 #include "TPPlayCore.h"
 
+#ifndef CHIAKI_LIB_ENABLE_MBEDTLS
+#error "The iPad bridge must use the same Mbed TLS ABI as its protocol library"
+#endif
+
 #include <arpa/inet.h>
 #include <netdb.h>
 #include <pthread.h>
@@ -54,6 +58,11 @@ struct TPPlayHolepunch {
 	ChiakiHolepunchSession session;
 	ChiakiLog *log;
 };
+
+extern size_t chiaki_relay_session_size(void);
+bool relay_core_abi_compatible(void) {
+ return chiaki_relay_session_size() == sizeof(ChiakiSession);
+}
 
 static void relay_private_log(ChiakiLogLevel level, const char *message, void *context) { (void)level; (void)message; (void)context; }
 
@@ -461,6 +470,10 @@ static TPPlaySession *tp_play_session_create_common(
 {
 	if(error_code)
 		*error_code = CHIAKI_ERR_SUCCESS;
+	if(!relay_core_abi_compatible()) {
+		if(error_code) *error_code = CHIAKI_ERR_INVALID_DATA;
+		return NULL;
+	}
 	if(!host || (!holepunch_session && (!registration_key || registration_key_size != CHIAKI_SESSION_AUTH_SIZE || !key || key_size != 0x10)) ||
 		(holepunch_session && (!psn_account_id || psn_account_id_size != CHIAKI_PSN_ACCOUNT_ID_SIZE)) ||
 		!event_callback || !video_callback || !audio_settings_callback || !audio_frame_callback)

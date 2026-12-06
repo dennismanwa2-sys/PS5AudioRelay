@@ -3,6 +3,9 @@
 #include <chiaki/audioreceiver.h>
 #include <chiaki/senkusha.h>
 #include <chiaki/session.h>
+
+/* Adapter ABI guard: evaluated inside the library with its crypto settings. */
+CHIAKI_EXPORT size_t chiaki_relay_session_size(void) { return sizeof(ChiakiSession); }
 #include <chiaki/http.h>
 #include <chiaki/base64.h>
 #include <chiaki/random.h>

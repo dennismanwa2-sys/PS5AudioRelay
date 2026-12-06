@@ -108,6 +108,10 @@ final class RelayModel: ObservableObject {
     private var interrupted = false
 
     init() {
+        guard relay_core_abi_compatible() else {
+            status = "Protocol binary mismatch. Rebuild the app."
+            return
+        }
         bufferMS = UserDefaults.standard.object(forKey: "bufferMS") as? Double ?? 80
         adaptive = UserDefaults.standard.object(forKey: "adaptive") as? Bool ?? true
         updateOutput()
